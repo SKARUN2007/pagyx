@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Pagyx Quick Tools",
+  "version": "1.0.0",
+  "description": "1-click launcher for 576+ free, 100% offline PDF, Image, QR, Calculator & Dev tools on Pagyx.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Pagyx Quick Tools"
+  }
+}

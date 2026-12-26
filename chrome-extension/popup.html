@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Pagyx Quick Tools</title>
+    <style>
+      body {
+        width: 300px;
+        margin: 0;
+        padding: 14px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #f8fafc;
+        color: #0f172a;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+      .brand {
+        font-weight: 800;
+        font-size: 16px;
+        letter-spacing: -0.02em;
+      }
+      .brand span {
+        color: #4f46e5;
+      }
+      .sub {
+        font-size: 11px;
+        color: #059669;
+        font-weight: 600;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      button {
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        border-radius: 10px;
+        padding: 10px 8px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #1e293b;
+        cursor: pointer;
+        text-align: left;
+        transition: all 0.15s;
+      }
+      button:hover {
+        border-color: #6366f1;
+        background: #eef2ff;
+        color: #4338ca;
+      }
+      .all-btn {
+        margin-top: 10px;
+        width: 100%;
+        text-align: center;
+        background: #0f172a;
+        color: #ffffff;
+        border: none;
+        padding: 10px;
+      }
+      .all-btn:hover {
+        background: #4f46e5;
+        color: #ffffff;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">Pag<span>yx</span></div>
+      <div class="sub">Zero Uploads</div>
+    </header>
+    <div class="grid">
+      <button data-path="/tools/merge-pdf">Merge PDF</button>
+      <button data-path="/tools/compress-pdf-to-200kb">Compress 200KB</button>
+      <button data-path="/tools/redact-pdf">Redact PDF</button>
+      <button data-path="/tools/pdf-to-word">PDF to Word</button>
+      <button data-path="/tools/strip-exif">Strip Photo GPS</button>
+      <button data-path="/tools/qr-generator">QR Generator</button>
+      <button data-path="/templates">Invoice &amp; Resume</button>
+      <button data-path="/privacy-check">Privacy Check</button>
+    </div>
+    <button class="all-btn" data-path="/">Open All 576+ Tools →</button>
+    <script src="popup.js"></script>
+  </body>
+</html>
