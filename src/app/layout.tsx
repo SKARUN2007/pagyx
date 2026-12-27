@@ -57,6 +57,9 @@ export const metadata: Metadata = {
       "Q7rvlEZwFoxxKNddoBw9FkTwQ_5M7vpyGy-CLu6EN6w",
     ],
   },
+  other: {
+    "google-adsense-account": "ca-pub-6627407422593714",
+  },
 };
 
 export default function RootLayout({
@@ -70,6 +73,13 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} ${displayFont.variable} ${editorialSerif.variable} h-full antialiased`}
     >
+      <head>
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6627407422593714"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className="min-h-full flex flex-col bg-slate-50 text-slate-900">
         <Navbar />
         <main className="flex-1">{children}</main>
