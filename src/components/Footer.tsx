@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PagyxLogo } from "@/components/PagyxLogo";
+import { ALL_TOOL_ROUTES } from "@/lib/presets";
 
 const COLUMNS = [
   {
@@ -66,7 +67,7 @@ export function Footer() {
               </span>
             </Link>
             <p className="max-w-xs text-sm text-slate-600 leading-relaxed">
-              575+ fast, private tools running directly inside your browser.
+              {ALL_TOOL_ROUTES.length.toLocaleString()}+ fast, private tools running directly inside your browser.
               Zero uploads, zero servers, free forever.
             </p>
             <div className="pt-1">
