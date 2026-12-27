@@ -11,26 +11,29 @@ import {
 } from "lucide-react";
 import { FileDropzone } from "@/components/FileDropzone";
 import { downloadBlob, formatBytes, stripExtension } from "@/lib/pdf-utils";
+import { OCR_LANGUAGES } from "@/lib/pdf-to-docx";
 
 export function ImageToTextTool() {
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>("");
   const [text, setText] = useState("");
+  const [ocrLang, setOcrLang] = useState<string>("eng");
   const [status, setStatus] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const runOcr = async (f: File) => {
+  const runOcr = async (f: File, langOverride?: string) => {
+    const lang = langOverride || ocrLang;
     setError(null);
     setText("");
     setFile(f);
     const url = URL.createObjectURL(f);
     setPreviewUrl(url);
-    setStatus("Loading local OCR engine...");
+    setStatus(`Loading local OCR engine (${lang.toUpperCase()})...`);
 
     try {
       const { createWorker } = await import("tesseract.js");
-      const worker = await createWorker("eng", 1, {
+      const worker = await createWorker(lang, 1, {
         logger: (m) => {
           if (m.status === "recognizing text" && typeof m.progress === "number") {
             setStatus(`Extracting text locally (${Math.round(m.progress * 100)}%)...`);
@@ -86,6 +89,20 @@ export function ImageToTextTool() {
     <div className="space-y-6">
       {!file ? (
         <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+            <span className="text-xs font-semibold text-slate-700">OCR Language</span>
+            <select
+              value={ocrLang}
+              onChange={(e) => setOcrLang(e.target.value)}
+              className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900"
+            >
+              {OCR_LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.label}
+                </option>
+              ))}
+            </select>
+          </div>
           <FileDropzone
             accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
             label="Drop a screenshot, receipt, or photo — or press Ctrl+V / Cmd+V to paste"

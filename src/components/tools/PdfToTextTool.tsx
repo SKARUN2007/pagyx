@@ -18,6 +18,7 @@ import { downloadBlob, formatBytes, stripExtension } from "@/lib/pdf-utils";
 import {
   extractStructuredPagesFromPdf,
   generateDocxFromPdf,
+  OCR_LANGUAGES,
   runStructuredOcrOnPdf,
   type DocxExportMode,
   type StructuredPdfPage,
@@ -29,17 +30,19 @@ export function PdfToTextTool() {
   const [pages, setPages] = useState<StructuredPdfPage[]>([]);
   const [editedText, setEditedText] = useState("");
   const [docxMode, setDocxMode] = useState<DocxExportMode>("editable");
+  const [ocrLang, setOcrLang] = useState<string>("eng");
   const [busy, setBusy] = useState(false);
   const [ocrStatus, setOcrStatus] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const runOcr = async (bytes: Uint8Array) => {
+  const runOcr = async (bytes: Uint8Array, langOverride?: string) => {
+    const lang = langOverride || ocrLang;
     setError(null);
-    setOcrStatus("Scanned PDF detected — loading local OCR layout engine...");
+    setOcrStatus(`Loading local OCR engine (${lang.toUpperCase()})...`);
     try {
-      const ocrPages = await runStructuredOcrOnPdf(bytes, setOcrStatus);
+      const ocrPages = await runStructuredOcrOnPdf(bytes, setOcrStatus, lang);
       setPages(ocrPages);
       const joined = ocrPages
         .map((p, idx) => `--- Page ${idx + 1} ---\n${p.plainText}`)
@@ -134,6 +137,22 @@ export function PdfToTextTool() {
     <div className="space-y-6">
       {!file ? (
         <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
+            <div className="text-xs font-semibold text-slate-700">
+              OCR Language <span className="font-normal text-slate-500">(for scanned / non-English PDFs like Tamil or Hindi)</span>
+            </div>
+            <select
+              value={ocrLang}
+              onChange={(e) => setOcrLang(e.target.value)}
+              className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 focus:border-indigo-500 focus:outline-none"
+            >
+              {OCR_LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.label}
+                </option>
+              ))}
+            </select>
+          </div>
           <FileDropzone
             accept="application/pdf,.pdf"
             label="Select a PDF to convert to editable Word (.docx) or Text"
@@ -144,9 +163,9 @@ export function PdfToTextTool() {
             Because your PDF is never uploaded to a cloud server,{" "}
             <strong className="text-slate-800">Editable Word (.DOCX)</strong> extracts clean
             editable text, headings, and tables locally (with automatic browser OCR for scanned
-            PDFs). Need to keep exact photos, signatures, or complex designs? Pick{" "}
-            <strong className="text-slate-800">Text + Page Images</strong> or{" "}
-            <strong className="text-slate-800">Visual Layout Only</strong> after loading your file.
+            PDFs—select Tamil, Hindi, or English above). Need to keep exact photos, signatures, or
+            complex designs? Pick <strong className="text-slate-800">Text + Page Images</strong>{" "}
+            or <strong className="text-slate-800">Visual Layout Only</strong> after loading your file.
           </p>
         </div>
       ) : busy ? (
@@ -277,22 +296,40 @@ export function PdfToTextTool() {
           )}
 
           <div>
-            <div className="mb-1.5 flex items-center justify-between">
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
               <label
                 htmlFor="pdf-word-editor"
                 className="text-xs font-semibold uppercase tracking-wide text-slate-500"
               >
                 Live Editable Preview (tabs represent multi-column table cells)
               </label>
-              {hasText && !ocrStatus && (
-                <button
-                  type="button"
-                  onClick={() => fileBytes && runOcr(fileBytes)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
-                >
-                  <ScanText className="h-3.5 w-3.5" />
-                  Re-scan with OCR
-                </button>
+              {!ocrStatus && fileBytes && (
+                <div className="flex items-center gap-2">
+                  <select
+                    value={ocrLang}
+                    onChange={(e) => {
+                      const nextLang = e.target.value;
+                      setOcrLang(nextLang);
+                      runOcr(fileBytes, nextLang);
+                    }}
+                    aria-label="OCR Language"
+                    className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800"
+                  >
+                    {OCR_LANGUAGES.map((l) => (
+                      <option key={l.code} value={l.code}>
+                        {l.label}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => runOcr(fileBytes, ocrLang)}
+                    className="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                  >
+                    <ScanText className="h-3.5 w-3.5" />
+                    Re-scan OCR
+                  </button>
+                </div>
               )}
             </div>
             <textarea

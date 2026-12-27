@@ -36,6 +36,45 @@ export interface StructuredPdfPage {
 
 export type DocxExportMode = "editable" | "hybrid" | "layout";
 
+export const OCR_LANGUAGES = [
+  { code: "eng", label: "English" },
+  { code: "tam+eng", label: "Tamil + English (தமிழ்)" },
+  { code: "hin+eng", label: "Hindi + English (हिन्दी)" },
+  { code: "tel+eng", label: "Telugu + English (తెలుగు)" },
+  { code: "mal+eng", label: "Malayalam + English (മലയാളം)" },
+  { code: "kan+eng", label: "Kannada + English (ಕನ್ನಡ)" },
+  { code: "mar+eng", label: "Marathi + English (मराठी)" },
+  { code: "ben+eng", label: "Bengali + English (বাংলা)" },
+  { code: "ara+eng", label: "Arabic + English (العربية)" },
+  { code: "spa+eng", label: "Spanish (Español)" },
+  { code: "fra+eng", label: "French (Français)" },
+  { code: "deu+eng", label: "German (Deutsch)" },
+] as const;
+
+/**
+ * Enhances scanned PDF/photo contrast in-place on a canvas before OCR
+ * so faint/photocopied text (especially Indic diacritics) reads cleanly.
+ */
+export function preprocessCanvasForOcr(canvas: HTMLCanvasElement): void {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const data = img.data;
+  // Convert to high-contrast grayscale (gentle S-curve to preserve thin strokes)
+  for (let i = 0; i < data.length; i += 4) {
+    const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+    // Boost contrast around mid-gray (175) while keeping background crisp white
+    let v = (gray - 165) * 1.65 + 165;
+    if (v > 235) v = 255;
+    if (v < 20) v = 0;
+    const clamped = Math.max(0, Math.min(255, Math.round(v)));
+    data[i] = clamped;
+    data[i + 1] = clamped;
+    data[i + 2] = clamped;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+
 /**
  * Strips illegal XML 1.0 control characters (which cause Microsoft Word
  * "corrupt content" warnings) and escapes XML entities.
@@ -75,7 +114,7 @@ const STYLES_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
   <w:docDefaults>
     <w:rPrDefault>
       <w:rPr>
-        <w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>
+        <w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Nirmala UI"/>
         <w:sz w:val="22"/>
         <w:szCs w:val="22"/>
         <w:color w:val="1E293B"/>
@@ -517,7 +556,8 @@ export async function extractStructuredPagesFromPdf(
  */
 export async function runStructuredOcrOnPdf(
   fileBytes: Uint8Array,
-  onProgress: (msg: string) => void
+  onProgress: (msg: string) => void,
+  lang = "eng"
 ): Promise<StructuredPdfPage[]> {
   const [{ createWorker }, pdfjs] = await Promise.all([
     import("tesseract.js"),
@@ -528,11 +568,13 @@ export async function runStructuredOcrOnPdf(
   let currentPage = 1;
   const totalPages = pdf.numPages;
 
-  const worker = await createWorker("eng", 1, {
+  const worker = await createWorker(lang, 1, {
     logger: (m) => {
-      if (m.status === "recognizing text" && typeof m.progress === "number") {
+      if (m.status === "loading language traineddata") {
+        onProgress(`Downloading ${lang.toUpperCase()} OCR language pack (cached locally)...`);
+      } else if (m.status === "recognizing text" && typeof m.progress === "number") {
         onProgress(
-          `Reading scanned page ${currentPage} of ${totalPages} locally (${Math.round(
+          `Reading scanned page ${currentPage} of ${totalPages} (${lang.toUpperCase()}, ${Math.round(
             m.progress * 100
           )}%)...`
         );
@@ -541,7 +583,7 @@ export async function runStructuredOcrOnPdf(
   });
 
   const pages: StructuredPdfPage[] = [];
-  const renderScale = 2;
+  const renderScale = 2.5;
 
   for (let i = 1; i <= totalPages; i++) {
     currentPage = i;
@@ -559,6 +601,7 @@ export async function runStructuredOcrOnPdf(
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+    preprocessCanvasForOcr(canvas);
 
     const { data } = await worker.recognize(canvas, {}, { blocks: true });
 
