@@ -19,6 +19,7 @@ import {
   extractStructuredPagesFromPdf,
   generateDocxFromPdf,
   OCR_LANGUAGES,
+  OCR_LANGUAGE_GROUPS,
   runStructuredOcrOnPdf,
   type DocxExportMode,
   type StructuredPdfPage,
@@ -146,10 +147,14 @@ export function PdfToTextTool() {
               onChange={(e) => setOcrLang(e.target.value)}
               className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 focus:border-indigo-500 focus:outline-none"
             >
-              {OCR_LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.label}
-                </option>
+              {OCR_LANGUAGE_GROUPS.map((group) => (
+                <optgroup key={group} label={group}>
+                  {OCR_LANGUAGES.filter((l) => l.group === group).map((l) => (
+                    <option key={l.code} value={l.code}>
+                      {l.label}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </div>
@@ -315,10 +320,14 @@ export function PdfToTextTool() {
                     aria-label="OCR Language"
                     className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-800"
                   >
-                    {OCR_LANGUAGES.map((l) => (
-                      <option key={l.code} value={l.code}>
-                        {l.label}
-                      </option>
+                    {OCR_LANGUAGE_GROUPS.map((group) => (
+                      <optgroup key={group} label={group}>
+                        {OCR_LANGUAGES.filter((l) => l.group === group).map((l) => (
+                          <option key={l.code} value={l.code}>
+                            {l.label}
+                          </option>
+                        ))}
+                      </optgroup>
                     ))}
                   </select>
                   <button

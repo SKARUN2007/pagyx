@@ -36,20 +36,73 @@ export interface StructuredPdfPage {
 
 export type DocxExportMode = "editable" | "hybrid" | "layout";
 
-export const OCR_LANGUAGES = [
-  { code: "eng", label: "English" },
-  { code: "tam+eng", label: "Tamil + English (தமிழ்)" },
-  { code: "hin+eng", label: "Hindi + English (हिन्दी)" },
-  { code: "tel+eng", label: "Telugu + English (తెలుగు)" },
-  { code: "mal+eng", label: "Malayalam + English (മലയാളം)" },
-  { code: "kan+eng", label: "Kannada + English (ಕನ್ನಡ)" },
-  { code: "mar+eng", label: "Marathi + English (मराठी)" },
-  { code: "ben+eng", label: "Bengali + English (বাংলা)" },
-  { code: "ara+eng", label: "Arabic + English (العربية)" },
-  { code: "spa+eng", label: "Spanish (Español)" },
-  { code: "fra+eng", label: "French (Français)" },
-  { code: "deu+eng", label: "German (Deutsch)" },
-] as const;
+export const OCR_LANGUAGES: { code: string; label: string; group: string }[] = [
+  // Single Languages — Most Popular & Indian Languages
+  { code: "eng", label: "English Only", group: "Indian & Popular (Single Language)" },
+  { code: "tam", label: "Tamil Only (தமிழ்)", group: "Indian & Popular (Single Language)" },
+  { code: "hin", label: "Hindi Only (हिन्दी)", group: "Indian & Popular (Single Language)" },
+  { code: "tel", label: "Telugu Only (తెలుగు)", group: "Indian & Popular (Single Language)" },
+  { code: "mal", label: "Malayalam Only (മലയാളം)", group: "Indian & Popular (Single Language)" },
+  { code: "kan", label: "Kannada Only (ಕನ್ನಡ)", group: "Indian & Popular (Single Language)" },
+  { code: "mar", label: "Marathi Only (मराठी)", group: "Indian & Popular (Single Language)" },
+  { code: "ben", label: "Bengali Only (বাংলা)", group: "Indian & Popular (Single Language)" },
+  { code: "guj", label: "Gujarati Only (ગુજરાતી)", group: "Indian & Popular (Single Language)" },
+  { code: "pan", label: "Punjabi Only (ਪੰਜਾਬੀ)", group: "Indian & Popular (Single Language)" },
+  { code: "ori", label: "Odia Only (ଓଡ଼ିଆ)", group: "Indian & Popular (Single Language)" },
+  { code: "urd", label: "Urdu Only (اردو)", group: "Indian & Popular (Single Language)" },
+  { code: "san", label: "Sanskrit Only (संस्कृतम्)", group: "Indian & Popular (Single Language)" },
+  { code: "nep", label: "Nepali Only (नेपाली)", group: "Indian & Popular (Single Language)" },
+  { code: "sin", label: "Sinhala Only (සිංහල)", group: "Indian & Popular (Single Language)" },
+
+  // Global Single Languages
+  { code: "spa", label: "Spanish Only (Español)", group: "Global Languages (Single Language)" },
+  { code: "fra", label: "French Only (Français)", group: "Global Languages (Single Language)" },
+  { code: "deu", label: "German Only (Deutsch)", group: "Global Languages (Single Language)" },
+  { code: "ita", label: "Italian Only (Italiano)", group: "Global Languages (Single Language)" },
+  { code: "por", label: "Portuguese Only (Português)", group: "Global Languages (Single Language)" },
+  { code: "rus", label: "Russian Only (Русский)", group: "Global Languages (Single Language)" },
+  { code: "ara", label: "Arabic Only (العربية)", group: "Global Languages (Single Language)" },
+  { code: "fas", label: "Persian / Farsi Only (فارسی)", group: "Global Languages (Single Language)" },
+  { code: "chi_sim", label: "Chinese Simplified (简体中文)", group: "Global Languages (Single Language)" },
+  { code: "chi_tra", label: "Chinese Traditional (繁體中文)", group: "Global Languages (Single Language)" },
+  { code: "jpn", label: "Japanese Only (日本語)", group: "Global Languages (Single Language)" },
+  { code: "kor", label: "Korean Only (한국어)", group: "Global Languages (Single Language)" },
+  { code: "tur", label: "Turkish Only (Türkçe)", group: "Global Languages (Single Language)" },
+  { code: "vie", label: "Vietnamese Only (Tiếng Việt)", group: "Global Languages (Single Language)" },
+  { code: "tha", label: "Thai Only (ไทย)", group: "Global Languages (Single Language)" },
+  { code: "ind", label: "Indonesian Only (Bahasa)", group: "Global Languages (Single Language)" },
+  { code: "msa", label: "Malay Only (Melayu)", group: "Global Languages (Single Language)" },
+  { code: "nld", label: "Dutch Only (Nederlands)", group: "Global Languages (Single Language)" },
+  { code: "pol", label: "Polish Only (Polski)", group: "Global Languages (Single Language)" },
+  { code: "ukr", label: "Ukrainian Only (Українська)", group: "Global Languages (Single Language)" },
+  { code: "ell", label: "Greek Only (Ελληνικά)", group: "Global Languages (Single Language)" },
+  { code: "heb", label: "Hebrew Only (עברית)", group: "Global Languages (Single Language)" },
+  { code: "swe", label: "Swedish Only (Svenska)", group: "Global Languages (Single Language)" },
+  { code: "nor", label: "Norwegian Only (Norsk)", group: "Global Languages (Single Language)" },
+  { code: "dan", label: "Danish Only (Dansk)", group: "Global Languages (Single Language)" },
+  { code: "fin", label: "Finnish Only (Suomi)", group: "Global Languages (Single Language)" },
+  { code: "ces", label: "Czech Only (Čeština)", group: "Global Languages (Single Language)" },
+  { code: "ron", label: "Romanian Only (Română)", group: "Global Languages (Single Language)" },
+  { code: "hun", label: "Hungarian Only (Magyar)", group: "Global Languages (Single Language)" },
+  { code: "mya", label: "Burmese Only (မြန်မာ)", group: "Global Languages (Single Language)" },
+  { code: "khm", label: "Khmer Only (ខ្មែរ)", group: "Global Languages (Single Language)" },
+
+  // Bilingual (+ English) for Mixed Documents
+  { code: "tam+eng", label: "Tamil + English (Mixed)", group: "Bilingual (+ English)" },
+  { code: "hin+eng", label: "Hindi + English (Mixed)", group: "Bilingual (+ English)" },
+  { code: "tel+eng", label: "Telugu + English (Mixed)", group: "Bilingual (+ English)" },
+  { code: "mal+eng", label: "Malayalam + English (Mixed)", group: "Bilingual (+ English)" },
+  { code: "kan+eng", label: "Kannada + English (Mixed)", group: "Bilingual (+ English)" },
+  { code: "mar+eng", label: "Marathi + English (Mixed)", group: "Bilingual (+ English)" },
+  { code: "ben+eng", label: "Bengali + English (Mixed)", group: "Bilingual (+ English)" },
+  { code: "ara+eng", label: "Arabic + English (Mixed)", group: "Bilingual (+ English)" },
+  { code: "chi_sim+eng", label: "Chinese + English (Mixed)", group: "Bilingual (+ English)" },
+  { code: "jpn+eng", label: "Japanese + English (Mixed)", group: "Bilingual (+ English)" },
+];
+
+export const OCR_LANGUAGE_GROUPS = Array.from(
+  new Set(OCR_LANGUAGES.map((l) => l.group))
+);
 
 /**
  * Enhances scanned PDF/photo contrast in-place on a canvas before OCR

@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { FileDropzone } from "@/components/FileDropzone";
 import { downloadBlob, formatBytes, stripExtension } from "@/lib/pdf-utils";
-import { OCR_LANGUAGES } from "@/lib/pdf-to-docx";
+import { OCR_LANGUAGES, OCR_LANGUAGE_GROUPS } from "@/lib/pdf-to-docx";
 
 export function ImageToTextTool() {
   const [file, setFile] = useState<File | null>(null);
@@ -96,10 +96,14 @@ export function ImageToTextTool() {
               onChange={(e) => setOcrLang(e.target.value)}
               className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-900"
             >
-              {OCR_LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.label}
-                </option>
+              {OCR_LANGUAGE_GROUPS.map((group) => (
+                <optgroup key={group} label={group}>
+                  {OCR_LANGUAGES.filter((l) => l.group === group).map((l) => (
+                    <option key={l.code} value={l.code}>
+                      {l.label}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </div>
