@@ -334,6 +334,83 @@ export function PdfToTextTool() {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const runOcrOnBytes = async (bytes: Uint8Array) => {
+    setError(null);
+    setOcrStatus("Scanned PDF detected — loading local OCR engine...");
+
+    try {
+      const [{ createWorker }, pdfjs] = await Promise.all([
+        import("tesseract.js"),
+        getPdfJs(),
+      ]);
+
+      const pdf = await pdfjs.getDocument({ data: bytes.slice() }).promise;
+      let currentPage = 1;
+      const totalPages = pdf.numPages;
+
+      const worker = await createWorker("eng", 1, {
+        logger: (m) => {
+          if (m.status === "recognizing text" && typeof m.progress === "number") {
+            setOcrStatus(
+              `Reading scanned page ${currentPage} of ${totalPages} locally (${Math.round(
+                m.progress * 100
+              )}%)...`
+            );
+          }
+        },
+      });
+
+      const ocrPages: ExtractedPage[] = [];
+      for (let i = 1; i <= totalPages; i++) {
+        currentPage = i;
+        setOcrStatus(`Scanning page ${i} of ${totalPages} locally...`);
+        const page = await pdf.getPage(i);
+        const viewport = page.getViewport({ scale: 2 });
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
+        const ctx = canvas.getContext("2d");
+        if (!ctx) continue;
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+
+        const {
+          data: { text },
+        } = await worker.recognize(canvas);
+
+        const lines = text
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean)
+          .map((l) => ({ text: l, isHeading: false }));
+
+        ocrPages.push({
+          lines,
+          rawText: lines.map((l) => l.text).join("\n"),
+        });
+      }
+
+      await worker.terminate();
+      await pdf.cleanup();
+
+      setPages(ocrPages);
+      const joined = ocrPages
+        .map((p, idx) => `--- Page ${idx + 1} ---\n${p.rawText}`)
+        .join("\n\n");
+      setEditedText(joined);
+      setDocxMode("editable");
+    } catch {
+      setDocxMode("layout");
+      setError(
+        "Local OCR could not finish. You can still download using 'Visual Layout (Image Pages)' or click 'Run Local OCR' to retry."
+      );
+    } finally {
+      setOcrStatus(null);
+    }
+  };
+
   const handleSelect = async (files: File[]) => {
     const f = files[0];
     if (!f) return;
@@ -437,89 +514,30 @@ export function PdfToTextTool() {
 
       await pdf.cleanup();
       setPages(extracted);
-      const joined = extracted
-        .map((p, idx) => `--- Page ${idx + 1} ---\n${p.rawText}`)
-        .join("\n\n");
-      setEditedText(totalChars > 0 ? joined : "");
-      setDocxMode(totalChars === 0 ? "layout" : "editable");
+      setBusy(false);
+
+      if (totalChars > 0) {
+        const joined = extracted
+          .map((p, idx) => `--- Page ${idx + 1} ---\n${p.rawText}`)
+          .join("\n\n");
+        setEditedText(joined);
+        setDocxMode("editable");
+      } else {
+        // Automatically run local OCR for scanned/image-only PDFs so output is editable!
+        setDocxMode("editable");
+        await runOcrOnBytes(b);
+      }
     } catch {
       setError(
         "Could not read this PDF. Ensure it is a valid, non-password-protected PDF file."
       );
-    } finally {
       setBusy(false);
     }
   };
 
   const handleRunOcr = async () => {
     if (!fileBytes) return;
-    setError(null);
-    setOcrStatus("Loading local OCR engine in your browser...");
-
-    try {
-      const [{ createWorker }, pdfjs] = await Promise.all([
-        import("tesseract.js"),
-        getPdfJs(),
-      ]);
-
-      const pdf = await pdfjs.getDocument({ data: fileBytes.slice() }).promise;
-      const worker = await createWorker("eng", 1, {
-        logger: (m) => {
-          if (m.status === "recognizing text" && typeof m.progress === "number") {
-            setOcrStatus(
-              `Reading text locally (${Math.round(m.progress * 100)}%)...`
-            );
-          }
-        },
-      });
-
-      const ocrPages: ExtractedPage[] = [];
-      for (let i = 1; i <= pdf.numPages; i++) {
-        setOcrStatus(`Scanning page ${i} of ${pdf.numPages} locally...`);
-        const page = await pdf.getPage(i);
-        const viewport = page.getViewport({ scale: 2 });
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.floor(viewport.width);
-        canvas.height = Math.floor(viewport.height);
-        const ctx = canvas.getContext("2d");
-        if (!ctx) continue;
-
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        await page.render({ canvasContext: ctx, viewport, canvas }).promise;
-
-        const {
-          data: { text },
-        } = await worker.recognize(canvas);
-
-        const lines = text
-          .split(/\r?\n/)
-          .map((l) => l.trim())
-          .filter(Boolean)
-          .map((l) => ({ text: l, isHeading: false }));
-
-        ocrPages.push({
-          lines,
-          rawText: lines.map((l) => l.text).join("\n"),
-        });
-      }
-
-      await worker.terminate();
-      await pdf.cleanup();
-
-      setPages(ocrPages);
-      const joined = ocrPages
-        .map((p, idx) => `--- Page ${idx + 1} ---\n${p.rawText}`)
-        .join("\n\n");
-      setEditedText(joined);
-      setDocxMode("editable");
-    } catch {
-      setError(
-        "Local OCR failed to initialize. Check your internet connection once to download the English OCR model, then try again."
-      );
-    } finally {
-      setOcrStatus(null);
-    }
+    await runOcrOnBytes(fileBytes);
   };
 
   const hasText = editedText.trim().length > 0;
