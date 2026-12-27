@@ -1,4 +1,4 @@
-const BASE_URL = "https://pagyx.app";
+const BASE_URL = "https://pagyx.site";
 
 document.querySelectorAll("button[data-path]").forEach((btn) => {
   btn.addEventListener("click", () => {

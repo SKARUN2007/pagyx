@@ -6,6 +6,6 @@
 3. Click **Load unpacked** and select this `chrome-extension/` folder.
 4. Pin **Pagyx Quick Tools** to your Chrome toolbar!
 
-## Before Publishing to the Chrome Web Store
-- Update `BASE_URL` in `popup.js` to your live Vercel/custom domain (e.g. `https://pagyx.app`).
-- Zip this folder and upload it in the Chrome Web Store Developer Dashboard (\$5 one-time developer registration).
+## Publishing to the Chrome Web Store
+- `BASE_URL` in `popup.js` is already set to `https://pagyx.site` and 16/48/128px PNG icons are included in `icons/`.
+- Upload `pagyx-chrome-extension.zip` in the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole) ($5 one-time developer registration).
