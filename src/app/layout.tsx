@@ -52,7 +52,10 @@ export const metadata: Metadata = {
     type: "website",
   },
   verification: {
-    google: "-S6eWFp5-boKkhu3kwWI94ho8v3ddsNJK6WrCvqCEYk",
+    google: [
+      "-S6eWFp5-boKkhu3kwWI94ho8v3ddsNJK6WrCvqCEYk",
+      "Q7rvlEZwFoxxKNddoBw9FkTwQ_5M7vpyGy-CLu6EN6w",
+    ],
   },
 };
 
