@@ -133,11 +133,22 @@ export function PdfToTextTool() {
   return (
     <div className="space-y-6">
       {!file ? (
-        <FileDropzone
-          accept="application/pdf,.pdf"
-          label="Select a PDF to convert to editable Word (.docx) or Text"
-          onFilesSelected={handleSelect}
-        />
+        <div className="space-y-4">
+          <FileDropzone
+            accept="application/pdf,.pdf"
+            label="Select a PDF to convert to editable Word (.docx) or Text"
+            onFilesSelected={handleSelect}
+          />
+          <p className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs leading-relaxed text-slate-600">
+            <strong className="text-slate-800">100% Private Browser Conversion:</strong>{" "}
+            Because your PDF is never uploaded to a cloud server,{" "}
+            <strong className="text-slate-800">Editable Word (.DOCX)</strong> extracts clean
+            editable text, headings, and tables locally (with automatic browser OCR for scanned
+            PDFs). Need to keep exact photos, signatures, or complex designs? Pick{" "}
+            <strong className="text-slate-800">Text + Page Images</strong> or{" "}
+            <strong className="text-slate-800">Visual Layout Only</strong> after loading your file.
+          </p>
+        </div>
       ) : busy ? (
         <div className="flex flex-col items-center justify-center py-16 text-slate-500 gap-3">
           <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
