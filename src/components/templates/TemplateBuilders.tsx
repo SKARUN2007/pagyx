@@ -79,7 +79,7 @@ export function TemplateBuilders() {
     "Lead Engineer — CloudCraft (2023–Present)\n- Built client-side PDF & media pipelines serving 120k+ monthly active users.\n- Cut infrastructure spend by 68% by moving compute to the browser.\n\nSoftware Engineer — PixelForge (2020–2023)\n- Shipped responsive design systems and checkout flows increasing conversion by 22%."
   );
   const [resProjects, setResProjects] = useState(
-    "Pagyx Offline Toolkit — Built 576+ zero-upload browser utilities with Next.js & pdf-lib."
+    "Pagyx Offline Toolkit — Built 1,090+ zero-upload browser utilities with Next.js & pdf-lib."
   );
   const [resSkills, setResSkills] = useState(
     "TypeScript, React, Next.js, Tailwind CSS, Node.js, PostgreSQL, Docker, AWS"

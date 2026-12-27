@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ALL_TOOL_ROUTES } from "@/lib/presets";
 
 export const metadata: Metadata = {
   title: "Terms of Use",
@@ -19,7 +20,7 @@ export default function TermsPage() {
             1. Free Personal &amp; Commercial Use
           </h2>
           <p>
-            Pagyx provides 576+ browser-based tools free of charge for both
+            Pagyx provides {ALL_TOOL_ROUTES.length.toLocaleString()}+ browser-based tools free of charge for both
             personal and commercial workflows. No registration is required.
           </p>
         </section>

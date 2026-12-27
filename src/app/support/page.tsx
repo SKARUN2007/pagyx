@@ -5,20 +5,21 @@ import {
   Megaphone,
   Building2,
   Check,
-  ShieldCheck,
   Heart,
 } from "lucide-react";
+import { ALL_TOOL_ROUTES } from "@/lib/presets";
+
+const TOOL_COUNT = `${ALL_TOOL_ROUTES.length.toLocaleString()}+`;
 
 export const metadata: Metadata = {
   title: "100% Free Forever — Support, Sponsor & Self-Host",
-  description:
-    "All 15 Pagyx offline PDF tools are 100% free forever with zero uploads. Support the project, sponsor a placement, or license a self-hosted intranet build for your team.",
+  description: `All ${TOOL_COUNT} Pagyx offline PDF, image, template & developer tools are 100% free forever with zero uploads. Support the project, sponsor a placement, or license a self-hosted intranet build for your team.`,
 };
 
 const TIP_URL =
-  process.env.NEXT_PUBLIC_TIP_URL || "#setup-monetization";
+  process.env.NEXT_PUBLIC_TIP_URL || "https://www.buymeacoffee.com/Arun_Amuthan_SK";
 const SPONSOR_EMAIL =
-  process.env.NEXT_PUBLIC_SPONSOR_EMAIL || "sponsor@pagyx.app";
+  process.env.NEXT_PUBLIC_SPONSOR_EMAIL || "arun.amuthan2007@gmail.com";
 const ENTERPRISE_URL =
   process.env.NEXT_PUBLIC_ENTERPRISE_URL || `mailto:${SPONSOR_EMAIL}?subject=Pagyx%20Self-Hosted%20Team%20License`;
 
@@ -30,9 +31,9 @@ export default function SupportPage() {
           Pagyx is 100% Free Forever
         </h1>
         <p className="mt-3 text-base text-slate-600">
-          Every single one of our 15 private PDF tools runs locally in your
-          browser for free. Here&apos;s how you can support the project—or
-          partner with us.
+          Every single one of our {TOOL_COUNT} private PDF, image, template &amp;
+          developer tools runs locally in your browser for free. Here&apos;s how
+          you can support the project—or partner with us.
         </p>
       </div>
 
@@ -56,8 +57,8 @@ export default function SupportPage() {
             </div>
             <ul className="mt-5 space-y-2.5 text-sm text-slate-700">
               {[
-                "Helps keep all 15 tools 100% free",
-                "Funds new offline PDF tools",
+                `Helps keep all ${TOOL_COUNT} tools 100% free`,
+                "Funds new offline tools & templates",
                 "Zero subscriptions — one-time tip",
               ].map((feat) => (
                 <li key={feat} className="flex items-start gap-2">
@@ -100,7 +101,7 @@ export default function SupportPage() {
             <ul className="mt-5 space-y-2.5 text-sm text-slate-700">
               {[
                 "1 exclusive, clean sponsor placement",
-                "Shown across homepage & all 15 tools",
+                `Shown across homepage & all ${TOOL_COUNT} tools`,
                 "Zero invasive trackers or popups",
                 "Ideal for VPN, password, & SaaS brands",
               ].map((feat) => (
@@ -167,38 +168,8 @@ export default function SupportPage() {
           href="/#tools"
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 hover:text-indigo-700"
         >
-          ← Back to all 15 free offline PDF tools
+          ← Back to all {TOOL_COUNT} free offline tools
         </Link>
-      </div>
-
-      {/* Owner Setup Guide */}
-      <div
-        id="setup-monetization"
-        className="mt-12 rounded-2xl border border-dashed border-slate-300 bg-white p-5 text-xs text-slate-600 space-y-1.5"
-      >
-        <p className="font-semibold text-slate-900">
-          Owner Setup: Connect Your Free-Site Revenue Streams
-        </p>
-        <p>
-          Set{" "}
-          <code className="rounded bg-slate-100 px-1.5 py-0.5">
-            NEXT_PUBLIC_TIP_URL
-          </code>{" "}
-          (Buy Me a Coffee / Ko-fi / Stripe Tip),{" "}
-          <code className="rounded bg-slate-100 px-1.5 py-0.5">
-            NEXT_PUBLIC_SPONSOR_EMAIL
-          </code>
-          , and{" "}
-          <code className="rounded bg-slate-100 px-1.5 py-0.5">
-            NEXT_PUBLIC_ENTERPRISE_URL
-          </code>{" "}
-          in <code className="rounded bg-slate-100 px-1.5 py-0.5">.env.local</code> or Vercel
-          Environment Variables. Drop your AdSense snippet in{" "}
-          <code className="rounded bg-slate-100 px-1.5 py-0.5">
-            src/components/AdSlot.tsx
-          </code>
-          .
-        </p>
       </div>
     </div>
   );

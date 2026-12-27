@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { ALL_TOOL_ROUTES } from "@/lib/presets";
 
 const HOME_FAQS = [
   {
@@ -14,7 +15,7 @@ const HOME_FAQS = [
   },
   {
     q: "Are there any file size limits or watermarks on the Free plan?",
-    a: "Never. Every single one of the 15 tools is free with zero watermarks and zero artificial server file-size caps—your browser's memory is the only limit.",
+    a: `Never. Every single one of the ${ALL_TOOL_ROUTES.length.toLocaleString()}+ tools is free with zero watermarks and zero artificial server file-size caps—your browser's memory is the only limit.`,
   },
   {
     q: "How is Pagyx 100% free with zero paywalls?",

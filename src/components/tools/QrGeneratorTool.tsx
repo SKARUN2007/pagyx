@@ -13,7 +13,7 @@ export function QrGeneratorTool({
   defaultMode?: QrMode;
 }) {
   const [mode, setMode] = useState<QrMode>(defaultMode);
-  const [text, setText] = useState("https://pagyx.app");
+  const [text, setText] = useState("https://pagyx.site");
   const [wifiSsid, setWifiSsid] = useState("");
   const [wifiPass, setWifiPass] = useState("");
   const [wifiEnc, setWifiEnc] = useState<"WPA" | "WEP" | "nopass">("WPA");

@@ -97,7 +97,7 @@ export default function HomePage() {
           </h1>
 
           <p className="mx-auto mt-6 max-w-2xl text-balance text-base sm:text-lg text-slate-600 leading-relaxed">
-            {ALL_TOOL_ROUTES.length}+ fast, private tools for PDFs, images, QR
+            {ALL_TOOL_ROUTES.length.toLocaleString()}+ fast, private tools for PDFs, images, QR
             codes, finance, health, calculators, and code—zero uploads, zero
             sign-ups, free forever.
           </p>
@@ -108,7 +108,7 @@ export default function HomePage() {
           {/* Minimal Hairline-Divided Trust Metrics */}
           <div className="mx-auto mt-12 grid max-w-3xl grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/90 border-t border-slate-200/80 pt-8">
             {[
-              { value: `${ALL_TOOL_ROUTES.length}+`, label: "Offline Tools" },
+              { value: `${ALL_TOOL_ROUTES.length.toLocaleString()}+`, label: "Offline Tools" },
               { value: "0 Bytes", label: "Uploaded to Cloud" },
               { value: "AES-256", label: "Local Encryption" },
               { value: "100% Free", label: "No Paywalls Ever" },
@@ -220,7 +220,7 @@ export default function HomePage() {
             <div className="flex flex-wrap gap-4 pt-1 text-xs text-slate-300">
               <span className="inline-flex items-center gap-1">
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
-                All {ALL_TOOL_ROUTES.length}+ tools free with no limits
+                All {ALL_TOOL_ROUTES.length.toLocaleString()}+ tools free with no limits
               </span>
               <span className="inline-flex items-center gap-1">
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />

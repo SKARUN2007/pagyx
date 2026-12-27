@@ -28,7 +28,7 @@ export function TextStudioTool({
 } = {}) {
   const [action, setAction] = useState<TextAction>(defaultAction);
   const [input, setInput] = useState(
-    "Hello World! Contact hello@pagyx.app or visit https://pagyx.app today."
+    "Hello World! Contact hello@pagyx.site or visit https://pagyx.site today."
   );
   const [copied, setCopied] = useState(false);
 

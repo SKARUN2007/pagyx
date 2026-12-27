@@ -40,7 +40,7 @@ export function CommandPalette({
           t.slug.includes(q) ||
           t.category.includes(q)
       ).slice(0, 40)
-    : ALL_TOOL_ROUTES.slice(0, 45);
+    : ALL_TOOL_ROUTES.slice(0, 50);
 
   const navigate = (slug: string) => {
     onClose();
@@ -69,7 +69,7 @@ export function CommandPalette({
                 navigate(matches[0].slug);
               }
             }}
-            placeholder={`Search all ${ALL_TOOL_ROUTES.length}+ offline tools (e.g. sip, 200kb, binary, utc to ist)...`}
+            placeholder={`Search all ${ALL_TOOL_ROUTES.length.toLocaleString()}+ offline tools (e.g. sip, 200kb, binary, utc to ist)...`}
             className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none"
           />
           <button

@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ALL_TOOL_ROUTES } from "@/lib/presets";
+
+const CONTACT_EMAIL =
+  process.env.NEXT_PUBLIC_SPONSOR_EMAIL || "arun.amuthan2007@gmail.com";
 
 export const metadata: Metadata = {
   title: "Privacy Policy — Zero-Upload Architecture",
@@ -33,7 +37,7 @@ export default function PrivacyPage() {
             2. No Accounts or File Storage
           </h2>
           <p>
-            You can use all 576+ tools on Pagyx without creating an account or
+            You can use all {ALL_TOOL_ROUTES.length.toLocaleString()}+ tools on Pagyx without creating an account or
             providing an email address. All files remain strictly in your
             device&apos;s temporary browser memory and are discarded as soon as
             you close or refresh the tab.
@@ -74,10 +78,10 @@ export default function PrivacyPage() {
             </Link>{" "}
             or email{" "}
             <a
-              href="mailto:sponsor@pagyx.app"
+              href={`mailto:${CONTACT_EMAIL}`}
               className="font-semibold text-indigo-600 underline"
             >
-              sponsor@pagyx.app
+              {CONTACT_EMAIL}
             </a>
             .
           </p>

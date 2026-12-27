@@ -5,6 +5,7 @@ import { Coffee, Menu, X, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { PagyxLogo } from "@/components/PagyxLogo";
 import { CommandPalette } from "@/components/CommandPalette";
+import { ALL_TOOL_ROUTES } from "@/lib/presets";
 
 const QUICK_LINKS = [
   { href: "/tools/merge-pdf", label: "PDF" },
@@ -69,7 +70,7 @@ export function Navbar() {
             >
               <span className="inline-flex items-center gap-2">
                 <Search className="h-3.5 w-3.5 shrink-0" />
-                <span>Search 550+ tools...</span>
+                <span>Search {ALL_TOOL_ROUTES.length.toLocaleString()}+ tools...</span>
               </span>
               <kbd className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500 ring-1 ring-slate-200">
                 ⌘K

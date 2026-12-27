@@ -5,7 +5,7 @@ import { useState } from "react";
 export function RegexTesterTool() {
   const [pattern, setPattern] = useState("\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}\\b");
   const [flags, setFlags] = useState("g");
-  const [sample, setSample] = useState("Contact hello@pagyx.app or support@pagyx.com for details.");
+  const [sample, setSample] = useState("Contact hello@pagyx.site or support@pagyx.site for details.");
 
   let matches: string[] = [];
   let error: string | null = null;

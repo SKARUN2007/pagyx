@@ -9,7 +9,7 @@ export function UrlEncoderTool({
   defaultMode?: "encode" | "decode";
 } = {}) {
   const [mode, setMode] = useState<"encode" | "decode">(defaultMode);
-  const [input, setInput] = useState("https://pagyx.app/?q=hello world&safe=100%");
+  const [input, setInput] = useState("https://pagyx.site/?q=hello world&safe=100%");
   const [copied, setCopied] = useState(false);
 
   let output = "";

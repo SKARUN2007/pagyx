@@ -4,6 +4,9 @@ import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
+import { ALL_TOOL_ROUTES } from "@/lib/presets";
+
+const TOOL_COUNT = `${ALL_TOOL_ROUTES.length.toLocaleString()}+`;
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -33,8 +36,7 @@ export const metadata: Metadata = {
     default: "Pagyx — 100% Free, Offline, Privacy-First Tools",
     template: "%s | Pagyx",
   },
-  description:
-    "160+ completely free, private PDF, Image, QR, Calculator, Text & Dev tools running 100% in your browser. Your files never leave your device.",
+  description: `${TOOL_COUNT} completely free, private PDF, Image, QR, Calculator, Text & Dev tools running 100% in your browser. Your files never leave your device.`,
   keywords: [
     "Pagyx",
     "free private pdf tools",
@@ -47,8 +49,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     title: "Pagyx — Your Files Stay Yours. Always Fast. Always Free.",
-    description:
-      "160+ fast PDF, Image, QR, Calculator & Dev tools running 100% locally in your browser. Free forever, zero uploads.",
+    description: `${TOOL_COUNT} fast PDF, Image, QR, Calculator & Dev tools running 100% locally in your browser. Free forever, zero uploads.`,
     type: "website",
   },
   verification: {

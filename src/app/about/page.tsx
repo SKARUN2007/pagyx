@@ -8,6 +8,9 @@ export const metadata: Metadata = {
     "Learn why Pagyx was built, how our 100% offline browser engine works, and how to contact our team.",
 };
 
+const CONTACT_EMAIL =
+  process.env.NEXT_PUBLIC_SPONSOR_EMAIL || "arun.amuthan2007@gmail.com";
+
 export default function AboutPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 space-y-10">
@@ -62,10 +65,10 @@ export default function AboutPage() {
           Have a tool request, bug report, sponsorship inquiry, or enterprise
           self-hosting question? Email us anytime at{" "}
           <a
-            href="mailto:sponsor@pagyx.app"
+            href={`mailto:${CONTACT_EMAIL}`}
             className="font-bold text-indigo-600 underline"
           >
-            sponsor@pagyx.app
+            {CONTACT_EMAIL}
           </a>
           .
         </p>
