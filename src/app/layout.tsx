@@ -51,6 +51,9 @@ export const metadata: Metadata = {
       "160+ fast PDF, Image, QR, Calculator & Dev tools running 100% locally in your browser. Free forever, zero uploads.",
     type: "website",
   },
+  verification: {
+    google: "-S6eWFp5-boKkhu3kwWI94ho8v3ddsNJK6WrCvqCEYk",
+  },
 };
 
 export default function RootLayout({
