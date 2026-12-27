@@ -1,5 +1,6 @@
 import { TOOLS, ToolMeta } from "@/lib/tools";
 import { generateMassivePresets } from "@/lib/massive-presets";
+import { generateExtraPresets } from "@/lib/extra-presets";
 
 /**
  * Programmatic SEO Preset Engine (125+ Real Pre-Configured Offline Tools):
@@ -460,10 +461,14 @@ const _existingSlugs = new Set<string>([
 export const MASSIVE_PRESET_TOOLS: ToolMeta[] =
   generateMassivePresets(_existingSlugs);
 
+export const EXTRA_PRESET_TOOLS: ToolMeta[] =
+  generateExtraPresets(_existingSlugs);
+
 export const ALL_TOOL_ROUTES: ToolMeta[] = [
   ...TOOLS,
   ...PRESET_TOOLS,
   ...MASSIVE_PRESET_TOOLS,
+  ...EXTRA_PRESET_TOOLS,
 ];
 
 export function getAnyToolBySlug(slug: string): ToolMeta | undefined {
