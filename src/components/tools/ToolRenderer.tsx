@@ -45,6 +45,11 @@ import { FinanceSuiteTool } from "@/components/tools/FinanceSuiteTool";
 import { HealthFitnessTool } from "@/components/tools/HealthFitnessTool";
 import { MathStatsTool } from "@/components/tools/MathStatsTool";
 import { TextStudioTool } from "@/components/tools/TextStudioTool";
+import { EditPdfTool } from "@/components/tools/EditPdfTool";
+import { PdfToExcelTool } from "@/components/tools/PdfToExcelTool";
+import { PassportPhotoTool } from "@/components/tools/PassportPhotoTool";
+import { ImageToTextTool } from "@/components/tools/ImageToTextTool";
+import { ComparePdfTool } from "@/components/tools/ComparePdfTool";
 
 export function ToolRenderer({
   slug,
@@ -296,6 +301,16 @@ export function ToolRenderer({
           }
         />
       );
+    case "edit-pdf":
+      return <EditPdfTool />;
+    case "pdf-to-excel":
+      return <PdfToExcelTool />;
+    case "passport-photo-maker":
+      return <PassportPhotoTool />;
+    case "image-to-text":
+      return <ImageToTextTool />;
+    case "compare-pdf":
+      return <ComparePdfTool />;
     default:
       return null;
   }

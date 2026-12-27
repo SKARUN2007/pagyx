@@ -4,6 +4,7 @@ import { TOOLS, ToolMeta } from "@/lib/tools";
 import { AdSlot } from "@/components/AdSlot";
 import { AffiliateCard } from "@/components/AffiliateCard";
 import { BespokeToolIcon } from "@/components/ToolIcons";
+import { RecentToolTracker } from "@/components/RecentToolTracker";
 
 export function ToolIcon({
   name,
@@ -34,16 +35,19 @@ export function ToolLayout({
         <span className="text-slate-900">{tool.name}</span>
       </nav>
 
-      <div className="mb-8 flex items-start gap-4">
-        <ToolIcon name={tool.icon} className="h-14 w-14 shrink-0 drop-shadow-sm" />
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-            {tool.name}
-          </h1>
-          <p className="mt-1 text-sm sm:text-base text-slate-600 max-w-2xl">
-            {tool.longDesc}
-          </p>
+      <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
+        <div className="flex items-start gap-4">
+          <ToolIcon name={tool.icon} className="h-14 w-14 shrink-0 drop-shadow-sm" />
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+              {tool.name}
+            </h1>
+            <p className="mt-1 text-sm sm:text-base text-slate-600 max-w-2xl">
+              {tool.longDesc}
+            </p>
+          </div>
         </div>
+        <RecentToolTracker slug={tool.slug} />
       </div>
 
       <div className="rounded-3xl border border-slate-200/90 bg-white p-5 sm:p-8 shadow-sm">

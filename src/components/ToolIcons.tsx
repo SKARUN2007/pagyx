@@ -748,6 +748,90 @@ export function BespokeToolIcon({
         </svg>
       );
 
+    /* 46. Edit & Fill PDF */
+    case "EditPdf":
+      return (
+        <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+          <defs>
+            <linearGradient id="ti-editpdf" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#6366F1" />
+              <stop offset="100%" stopColor="#312E81" />
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" rx="14" fill="url(#ti-editpdf)" />
+          <rect x="11" y="10" width="20" height="28" rx="3" fill="white" fillOpacity="0.92" />
+          <path d="M15 17H26M15 22H23M15 27H20" stroke="#4F46E5" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M25 32L34 23L37 26L28 35H25V32Z" fill="#34D399" />
+        </svg>
+      );
+
+    /* 47. PDF to Excel / CSV */
+    case "PdfExcel":
+      return (
+        <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+          <defs>
+            <linearGradient id="ti-pdfxls" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#10B981" />
+              <stop offset="100%" stopColor="#065F46" />
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" rx="14" fill="url(#ti-pdfxls)" />
+          <rect x="10" y="12" width="28" height="24" rx="3.5" fill="white" fillOpacity="0.95" />
+          <path d="M10 19H38M10 27H38M20 12V36M29 12V36" stroke="#059669" strokeWidth="2" />
+        </svg>
+      );
+
+    /* 48. Passport Photo Maker */
+    case "PassportId":
+      return (
+        <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+          <defs>
+            <linearGradient id="ti-passid" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#3B82F6" />
+              <stop offset="100%" stopColor="#1E3A8A" />
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" rx="14" fill="url(#ti-passid)" />
+          <rect x="12" y="10" width="24" height="28" rx="4" fill="white" />
+          <circle cx="24" cy="20" r="5" fill="#2563EB" />
+          <path d="M16 33C16.8 28.8 20 27 24 27C28 27 31.2 28.8 32 33" fill="#2563EB" />
+        </svg>
+      );
+
+    /* 49. Image to Text OCR */
+    case "OcrScan":
+      return (
+        <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+          <defs>
+            <linearGradient id="ti-ocr" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#8B5CF6" />
+              <stop offset="100%" stopColor="#4C1D95" />
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" rx="14" fill="url(#ti-ocr)" />
+          <path d="M11 17V13C11 11.9 11.9 11 13 11H17M31 11H35C36.1 11 37 11.9 37 13V17M37 31V35C37 36.1 36.1 37 35 37H31M17 37H13C11.9 37 11 36.1 11 35V31" stroke="white" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M17 20H31M17 25H27M17 30H24" stroke="#DDD6FE" strokeWidth="2.5" strokeLinecap="round" />
+        </svg>
+      );
+
+    /* 50. Compare Two PDFs */
+    case "PdfCompare":
+      return (
+        <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
+          <defs>
+            <linearGradient id="ti-cmp" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#F43F5E" />
+              <stop offset="100%" stopColor="#9F1239" />
+            </linearGradient>
+          </defs>
+          <rect width="48" height="48" rx="14" fill="url(#ti-cmp)" />
+          <rect x="9" y="13" width="13" height="22" rx="3" fill="white" fillOpacity="0.85" />
+          <rect x="26" y="13" width="13" height="22" rx="3" fill="white" />
+          <path d="M12.5 20H18.5M12.5 25H16.5" stroke="#E11D48" strokeWidth="2" strokeLinecap="round" />
+          <path d="M29.5 20H35.5M29.5 25H35.5M29.5 30H33.5" stroke="#059669" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      );
+
     /* 45. Text Magic */
     case "TextMagic":
     default:

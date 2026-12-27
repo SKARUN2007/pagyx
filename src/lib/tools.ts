@@ -59,7 +59,12 @@ export type ToolIconName =
   | "FinChart"
   | "HealthPulse"
   | "MathSigma"
-  | "TextMagic";
+  | "TextMagic"
+  | "EditPdf"
+  | "PdfExcel"
+  | "PassportId"
+  | "OcrScan"
+  | "PdfCompare";
 
 export interface ToolMeta {
   slug: string;
@@ -952,5 +957,105 @@ export const TOOLS: ToolMeta[] = [
     seoTitle: "Offline Text Studio — Slugify, Sort, Extract Emails & Morse",
     seoDescription: "Transform text, extract emails or URLs, sort lines, and generate slugs locally.",
     faqs: [],
+  },
+  {
+    slug: "edit-pdf",
+    name: "Edit & Fill PDF Forms",
+    shortDesc: "Click anywhere on a PDF to add text, checkmarks (✓), highlights & white-out.",
+    longDesc:
+      "Annotate, fill forms, type text, place checkmarks, highlight lines, or white-out errors directly on any PDF page—100% locally in your browser.",
+    category: "edit",
+    icon: "EditPdf",
+    accent: "text-indigo-600",
+    bgTint: "bg-indigo-50 border-indigo-200/80",
+    seoTitle: "Edit PDF Free Offline — Fill PDF Forms, Add Text & Highlight Locally",
+    seoDescription:
+      "Edit PDF files and fill forms directly in your browser without uploading. Add text, checkmarks, highlights, and white-out locally.",
+    faqs: [
+      {
+        q: "Can I fill out confidential tax or HR forms safely?",
+        a: "Yes. Every text entry, checkmark, and white-out box is rendered locally in browser memory—zero bytes ever leave your device.",
+      },
+    ],
+  },
+  {
+    slug: "pdf-to-excel",
+    name: "PDF to Excel / CSV",
+    shortDesc: "Extract bank statements, invoices & PDF tables into Excel (.xls) or CSV.",
+    longDesc:
+      "Convert sensitive bank statements, financial reports, and invoice PDFs into clean Excel spreadsheets or CSV files 100% locally—with automatic OCR for scanned tables.",
+    category: "convert",
+    icon: "PdfExcel",
+    accent: "text-emerald-600",
+    bgTint: "bg-emerald-50 border-emerald-200/80",
+    seoTitle: "Bank Statement PDF to Excel & CSV Offline — Free Private Converter",
+    seoDescription:
+      "Extract tables from bank statements and PDFs to Excel (.xls) and CSV directly in your browser with zero uploads.",
+    faqs: [
+      {
+        q: "Is it safe to convert bank statements to Excel here?",
+        a: "Yes. Unlike cloud converters, Pagyx extracts all rows and columns inside your browser tab with 0 bytes uploaded to any server.",
+      },
+    ],
+  },
+  {
+    slug: "passport-photo-maker",
+    name: "Passport & Visa Photo Maker",
+    shortDesc: "Create India, US, UK & Schengen passport photos (<200KB) + 4×6 print sheets.",
+    longDesc:
+      "Crop any portrait photo to official India (35×45 mm), US (2×2 in), UK/Schengen, or PAN card dimensions locally—download a <200KB digital photo or a printable 4×6 sheet.",
+    category: "images",
+    icon: "PassportId",
+    accent: "text-blue-600",
+    bgTint: "bg-blue-50 border-blue-200/80",
+    seoTitle: "Free Passport & Visa Photo Maker Offline — 35×45mm, 2×2in & 4×6 Sheet",
+    seoDescription:
+      "Make India, US, UK, and Schengen passport photos and 4×6 printable sheets locally in your browser without uploading your photo.",
+    faqs: [
+      {
+        q: "Does it keep the file size under 200KB for online visa portals?",
+        a: "Yes! Single passport downloads are automatically optimized under 200KB while staying crisp for government and visa portals.",
+      },
+    ],
+  },
+  {
+    slug: "image-to-text",
+    name: "Image to Text (Offline OCR)",
+    shortDesc: "Extract editable text from screenshots, receipts & photos right in your browser.",
+    longDesc:
+      "Drop or paste (Ctrl+V) any screenshot, receipt, or book photo to extract copyable text using local browser OCR—no uploads, no account required.",
+    category: "images",
+    icon: "OcrScan",
+    accent: "text-violet-600",
+    bgTint: "bg-violet-50 border-violet-200/80",
+    seoTitle: "Free Image to Text OCR Offline — Extract Text from Screenshots Locally",
+    seoDescription:
+      "Convert images, screenshots, and receipts to editable text directly in your browser with free local OCR.",
+    faqs: [
+      {
+        q: "Can I paste a screenshot directly from my clipboard?",
+        a: "Yes! Just press Ctrl+V (or Cmd+V on Mac) anywhere on the page to start extracting text immediately.",
+      },
+    ],
+  },
+  {
+    slug: "compare-pdf",
+    name: "Compare Two PDFs",
+    shortDesc: "Spot every added or deleted line between two contract or resume versions.",
+    longDesc:
+      "Drop v1 and v2 of any legal contract, policy, or resume to highlight every added and removed line side-by-side—100% offline in your browser.",
+    category: "organize",
+    icon: "PdfCompare",
+    accent: "text-rose-600",
+    bgTint: "bg-rose-50 border-rose-200/80",
+    seoTitle: "Compare Two PDFs Offline — Free Private PDF Diff Tool",
+    seoDescription:
+      "Compare two PDF documents line-by-line in your browser to spot added and removed text without uploading confidential files.",
+    faqs: [
+      {
+        q: "Can I export the differences as a report?",
+        a: "Yes, click Export Report to download a clean text summary of every added and removed line.",
+      },
+    ],
   },
 ];
