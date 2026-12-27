@@ -11,6 +11,7 @@ import {
   RefreshCw,
   Layers,
   AlignLeft,
+  ScanText,
 } from "lucide-react";
 import { FileDropzone } from "@/components/FileDropzone";
 import {
@@ -83,6 +84,33 @@ const SECT_PR_XML = `<w:sectPr>
   <w:pgSz w:w="12240" w:h="15840"/>
   <w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/>
 </w:sectPr>`;
+
+function parseEditedTextToPages(
+  editedText: string,
+  originalPages: ExtractedPage[]
+): ExtractedPage[] {
+  const headingSet = new Set<string>();
+  for (const p of originalPages) {
+    for (const l of p.lines) {
+      if (l.isHeading) headingSet.add(l.text.trim());
+    }
+  }
+
+  const pageChunks = editedText
+    .split(/^--- Page \d+ ---\s*$/gm)
+    .map((chunk) => chunk.trim())
+    .filter((chunk, idx, arr) => chunk.length > 0 || arr.length === 1);
+
+  return pageChunks.map((chunk) => {
+    const lines: ExtractedLine[] = chunk
+      .split(/\r?\n/)
+      .map((line) => ({
+        text: line,
+        isHeading: headingSet.has(line.trim()),
+      }));
+    return { lines, rawText: chunk };
+  });
+}
 
 async function buildEditableDocxBlob(pages: ExtractedPage[]): Promise<Blob> {
   const zip = new JSZip();
@@ -167,9 +195,8 @@ async function buildLayoutDocxBlob(fileBytes: Uint8Array): Promise<Blob> {
   ];
   const bodyEntries: string[] = [];
 
-  // Target width: 6.5 inches (5943600 EMU) inside 1-inch margins on US Letter
   const maxWidthEmu = 5943600;
-  const maxHeightEmu = 8229600; // 9 inches
+  const maxHeightEmu = 8229600;
 
   for (let i = 1; i <= pdf.numPages; i++) {
     const page = await pdf.getPage(i);
@@ -299,8 +326,10 @@ export function PdfToTextTool() {
   const [file, setFile] = useState<File | null>(null);
   const [fileBytes, setFileBytes] = useState<Uint8Array | null>(null);
   const [pages, setPages] = useState<ExtractedPage[]>([]);
+  const [editedText, setEditedText] = useState("");
   const [docxMode, setDocxMode] = useState<"editable" | "layout">("editable");
   const [busy, setBusy] = useState(false);
+  const [ocrStatus, setOcrStatus] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -309,8 +338,10 @@ export function PdfToTextTool() {
     const f = files[0];
     if (!f) return;
     setError(null);
+    setOcrStatus(null);
     setBusy(true);
     setPages([]);
+    setEditedText("");
     setFile(f);
 
     try {
@@ -331,34 +362,33 @@ export function PdfToTextTool() {
           y: number;
           width: number;
           fontSize: number;
-          hasEOL: boolean;
         };
 
         const spans: RawSpan[] = [];
         for (const item of content.items) {
           if ("str" in item && item.str.length > 0) {
-            const fontSize = Math.hypot(item.transform[0], item.transform[1]) || 11;
+            const fontSize =
+              Math.hypot(item.transform[0], item.transform[1]) || 11;
             spans.push({
               str: item.str,
               x: item.transform[4],
               y: item.transform[5],
               width: item.width || 0,
               fontSize,
-              hasEOL: Boolean(item.hasEOL),
             });
           }
         }
 
-        // Compute median/average font size to detect headings cleanly
         const avgFont =
           spans.length > 0
             ? spans.reduce((sum, s) => sum + s.fontSize, 0) / spans.length
             : 11;
 
-        // Group spans into visual lines by Y coordinate (within ~4pt tolerance)
         const rowGroups: { y: number; spans: RawSpan[] }[] = [];
         for (const span of spans) {
-          const existing = rowGroups.find((g) => Math.abs(g.y - span.y) <= Math.max(4, span.fontSize * 0.4));
+          const existing = rowGroups.find(
+            (g) => Math.abs(g.y - span.y) <= Math.max(4, span.fontSize * 0.4)
+          );
           if (existing) {
             existing.spans.push(span);
           } else {
@@ -366,7 +396,6 @@ export function PdfToTextTool() {
           }
         }
 
-        // Sort lines top-to-bottom (higher Y first in PDF coordinates)
         rowGroups.sort((a, b) => b.y - a.y);
 
         const pageLines: ExtractedLine[] = [];
@@ -408,7 +437,10 @@ export function PdfToTextTool() {
 
       await pdf.cleanup();
       setPages(extracted);
-      // If scanned PDF (no selectable text), default to Preserve Exact Layout mode automatically
+      const joined = extracted
+        .map((p, idx) => `--- Page ${idx + 1} ---\n${p.rawText}`)
+        .join("\n\n");
+      setEditedText(totalChars > 0 ? joined : "");
       setDocxMode(totalChars === 0 ? "layout" : "editable");
     } catch {
       setError(
@@ -419,22 +451,89 @@ export function PdfToTextTool() {
     }
   };
 
-  const fullText = pages
-    .map((p, i) => `--- Page ${i + 1} ---\n${p.rawText}`)
-    .join("\n\n");
+  const handleRunOcr = async () => {
+    if (!fileBytes) return;
+    setError(null);
+    setOcrStatus("Loading local OCR engine in your browser...");
 
-  const hasText = pages.some((p) => p.rawText.trim().length > 0);
-  const wordCount = hasText ? fullText.trim().split(/\s+/).length : 0;
+    try {
+      const [{ createWorker }, pdfjs] = await Promise.all([
+        import("tesseract.js"),
+        getPdfJs(),
+      ]);
+
+      const pdf = await pdfjs.getDocument({ data: fileBytes.slice() }).promise;
+      const worker = await createWorker("eng", 1, {
+        logger: (m) => {
+          if (m.status === "recognizing text" && typeof m.progress === "number") {
+            setOcrStatus(
+              `Reading text locally (${Math.round(m.progress * 100)}%)...`
+            );
+          }
+        },
+      });
+
+      const ocrPages: ExtractedPage[] = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        setOcrStatus(`Scanning page ${i} of ${pdf.numPages} locally...`);
+        const page = await pdf.getPage(i);
+        const viewport = page.getViewport({ scale: 2 });
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
+        const ctx = canvas.getContext("2d");
+        if (!ctx) continue;
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+
+        const {
+          data: { text },
+        } = await worker.recognize(canvas);
+
+        const lines = text
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean)
+          .map((l) => ({ text: l, isHeading: false }));
+
+        ocrPages.push({
+          lines,
+          rawText: lines.map((l) => l.text).join("\n"),
+        });
+      }
+
+      await worker.terminate();
+      await pdf.cleanup();
+
+      setPages(ocrPages);
+      const joined = ocrPages
+        .map((p, idx) => `--- Page ${idx + 1} ---\n${p.rawText}`)
+        .join("\n\n");
+      setEditedText(joined);
+      setDocxMode("editable");
+    } catch {
+      setError(
+        "Local OCR failed to initialize. Check your internet connection once to download the English OCR model, then try again."
+      );
+    } finally {
+      setOcrStatus(null);
+    }
+  };
+
+  const hasText = editedText.trim().length > 0;
+  const wordCount = hasText ? editedText.trim().split(/\s+/).length : 0;
 
   const handleCopy = async () => {
-    await navigator.clipboard.writeText(fullText);
+    await navigator.clipboard.writeText(editedText);
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   };
 
   const handleDownloadTxt = () => {
     if (!file) return;
-    const blob = new Blob([fullText], { type: "text/plain;charset=utf-8" });
+    const blob = new Blob([editedText], { type: "text/plain;charset=utf-8" });
     downloadBlob(blob, `${stripExtension(file.name)}.txt`);
   };
 
@@ -446,7 +545,9 @@ export function PdfToTextTool() {
       const blob =
         docxMode === "layout"
           ? await buildLayoutDocxBlob(fileBytes)
-          : await buildEditableDocxBlob(pages);
+          : await buildEditableDocxBlob(
+              parseEditedTextToPages(editedText, pages)
+            );
       downloadBlob(blob, `${stripExtension(file.name)}.docx`);
     } catch {
       setError("Failed to generate Word (.docx) file. Please try again.");
@@ -460,7 +561,7 @@ export function PdfToTextTool() {
       {!file ? (
         <FileDropzone
           accept="application/pdf,.pdf"
-          label="Select a PDF to convert to Word (.docx) or Text"
+          label="Select a PDF to convert to editable Word (.docx) or Text"
           onFilesSelected={handleSelect}
         />
       ) : busy ? (
@@ -489,6 +590,8 @@ export function PdfToTextTool() {
                 setFile(null);
                 setFileBytes(null);
                 setPages([]);
+                setEditedText("");
+                setOcrStatus(null);
                 setError(null);
               }}
               className="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-white hover:text-slate-900"
@@ -511,10 +614,10 @@ export function PdfToTextTool() {
               <AlignLeft className="mt-0.5 h-5 w-5 text-blue-600 shrink-0" />
               <div>
                 <p className="text-sm font-semibold text-slate-900">
-                  Editable Text (.DOCX)
+                  Editable Word (.DOCX)
                 </p>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Clean headings &amp; paragraphs you can edit directly in Word or Google Docs.
+                  Real editable text &amp; headings in Microsoft Word, Google Docs &amp; Apple Pages.
                 </p>
               </div>
             </button>
@@ -530,32 +633,77 @@ export function PdfToTextTool() {
               <Layers className="mt-0.5 h-5 w-5 text-indigo-600 shrink-0" />
               <div>
                 <p className="text-sm font-semibold text-slate-900">
-                  Preserve Exact Layout (.DOCX)
+                  Visual Layout (Image Pages)
                 </p>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Best for scanned PDFs, complex tables, and forms — embeds crisp full pages.
+                  Embeds pages as fixed images (not text-editable) to keep exact design.
                 </p>
               </div>
             </button>
           </div>
 
           {!hasText && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs sm:text-sm text-amber-900">
-              No embedded text layer was found (this looks like a scanned PDF). We automatically selected{" "}
-              <strong>Preserve Exact Layout (.DOCX)</strong> so your Word document still contains every page crisply.
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-xs sm:text-sm text-amber-950">
+              <div>
+                <strong>Scanned / Image PDF detected:</strong> This PDF has no embedded text layer, so normal conversion embeds fixed images. Run{" "}
+                <strong>Local OCR</strong> to extract real editable text inside your browser!
+              </div>
+              <button
+                type="button"
+                disabled={Boolean(ocrStatus)}
+                onClick={handleRunOcr}
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm transition hover:bg-amber-700 disabled:opacity-60"
+              >
+                {ocrStatus ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <ScanText className="h-4 w-4" />
+                )}
+                {ocrStatus ? "Running OCR..." : "Run Local OCR (Make Editable)"}
+              </button>
             </div>
           )}
 
-          <textarea
-            readOnly
-            value={
-              hasText
-                ? fullText
-                : "No selectable text found (scanned PDF). Download using 'Preserve Exact Layout (.DOCX)' below."
-            }
-            rows={10}
-            className="w-full rounded-2xl border border-slate-200 bg-slate-50/70 p-4 font-mono text-xs sm:text-sm text-slate-800 focus:outline-none"
-          />
+          {ocrStatus && (
+            <div className="flex items-center gap-2.5 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-sm font-medium text-indigo-900">
+              <Loader2 className="h-4 w-4 animate-spin text-indigo-600 shrink-0" />
+              {ocrStatus}
+            </div>
+          )}
+
+          <div>
+            <div className="mb-1.5 flex items-center justify-between">
+              <label
+                htmlFor="pdf-word-editor"
+                className="text-xs font-semibold uppercase tracking-wide text-slate-500"
+              >
+                Live Editable Preview (edits are included in your .DOCX download)
+              </label>
+              {hasText && !ocrStatus && (
+                <button
+                  type="button"
+                  onClick={handleRunOcr}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
+                >
+                  <ScanText className="h-3.5 w-3.5" />
+                  Re-scan with OCR
+                </button>
+              )}
+            </div>
+            <textarea
+              id="pdf-word-editor"
+              value={editedText}
+              onChange={(e) => {
+                setEditedText(e.target.value);
+                if (e.target.value.trim().length > 0 && docxMode === "layout") {
+                  setDocxMode("editable");
+                }
+              }}
+              placeholder="No embedded text found (scanned PDF). Click 'Run Local OCR (Make Editable)' above to read text from scanned pages, or type here."
+              rows={11}
+              className="w-full rounded-2xl border border-slate-200 bg-white p-4 font-mono text-xs sm:text-sm text-slate-800 shadow-inner focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            />
+          </div>
 
           <div className="flex flex-wrap items-center justify-end gap-3">
             {hasText && (
@@ -584,7 +732,7 @@ export function PdfToTextTool() {
             )}
             <button
               type="button"
-              disabled={exporting}
+              disabled={exporting || Boolean(ocrStatus) || (docxMode === "editable" && !hasText)}
               onClick={handleDownloadDocx}
               className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60"
             >
@@ -593,7 +741,11 @@ export function PdfToTextTool() {
               ) : (
                 <Download className="h-4 w-4" />
               )}
-              {exporting ? "Building .DOCX..." : "Download Word (.DOCX)"}
+              {exporting
+                ? "Building .DOCX..."
+                : docxMode === "editable"
+                ? "Download Editable Word (.DOCX)"
+                : "Download Layout Word (.DOCX)"}
             </button>
           </div>
         </div>
