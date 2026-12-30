@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { ArrowRight, Search, X, ChevronDown, ChevronUp, Star, Clock } from "lucide-react";
 import { TOOL_CATEGORIES, ToolCategory, ToolMeta } from "@/lib/tools";
@@ -16,6 +16,15 @@ import {
 
 const INITIAL_VISIBLE = 24;
 const LOAD_STEP = 48;
+
+// Precomputed once at module load for instant 0ms search & category switching
+const TOOLS_BY_SLUG = new Map<string, ToolMeta>(
+  ALL_TOOL_ROUTES.map((t) => [t.slug, t])
+);
+const CATEGORY_COUNTS: Record<string, number> = { all: ALL_TOOL_ROUTES.length };
+for (const t of ALL_TOOL_ROUTES) {
+  CATEGORY_COUNTS[t.category] = (CATEGORY_COUNTS[t.category] || 0) + 1;
+}
 
 export function ToolGrid() {
   const [active, setActive] = useState<"all" | ToolCategory>("all");
@@ -39,34 +48,43 @@ export function ToolGrid() {
     writeSlugList(FAVORITES_KEY, next);
   };
 
-  const bySlug = new Map<string, ToolMeta>(ALL_TOOL_ROUTES.map((t) => [t.slug, t]));
-  const pinnedTools = favorites
-    .map((s) => bySlug.get(s))
-    .filter((t): t is ToolMeta => Boolean(t));
-  const recentTools = recents
-    .filter((s) => !favorites.includes(s))
-    .map((s) => bySlug.get(s))
-    .filter((t): t is ToolMeta => Boolean(t))
-    .slice(0, 6);
+  const pinnedTools = useMemo(
+    () =>
+      favorites
+        .map((s) => TOOLS_BY_SLUG.get(s))
+        .filter((t): t is ToolMeta => Boolean(t)),
+    [favorites]
+  );
+  const recentTools = useMemo(
+    () =>
+      recents
+        .filter((s) => !favorites.includes(s))
+        .map((s) => TOOLS_BY_SLUG.get(s))
+        .filter((t): t is ToolMeta => Boolean(t))
+        .slice(0, 6),
+    [recents, favorites]
+  );
 
   const q = search.trim().toLowerCase();
-  const filtered = ALL_TOOL_ROUTES.filter((t) => {
-    const matchesCat = active === "all" || t.category === active;
-    const matchesQuery =
-      !q ||
-      t.name.toLowerCase().includes(q) ||
-      t.shortDesc.toLowerCase().includes(q) ||
-      t.slug.includes(q);
-    return matchesCat && matchesQuery;
-  });
+  const filtered = useMemo(
+    () =>
+      ALL_TOOL_ROUTES.filter((t) => {
+        const matchesCat = active === "all" || t.category === active;
+        if (!matchesCat) return false;
+        if (!q) return true;
+        return (
+          t.name.toLowerCase().includes(q) ||
+          t.shortDesc.toLowerCase().includes(q) ||
+          t.slug.includes(q)
+        );
+      }),
+    [active, q]
+  );
 
   const visible = q.length > 0 ? filtered.slice(0, 60) : filtered.slice(0, visibleCount);
   const remaining = filtered.length - visible.length;
 
-  const countFor = (catId: "all" | ToolCategory) =>
-    catId === "all"
-      ? ALL_TOOL_ROUTES.length
-      : ALL_TOOL_ROUTES.filter((t) => t.category === catId).length;
+  const countFor = (catId: "all" | ToolCategory) => CATEGORY_COUNTS[catId] || 0;
 
   return (
     <section id="tools" className="mx-auto max-w-6xl px-4 py-12 sm:px-6">

@@ -1,55 +1,68 @@
 "use client";
 
-import { MergePdfTool } from "@/components/tools/MergePdfTool";
-import { SplitPdfTool } from "@/components/tools/SplitPdfTool";
-import { OrganizePdfTool } from "@/components/tools/OrganizePdfTool";
-import { CompressPdfTool } from "@/components/tools/CompressPdfTool";
-import { RotatePdfTool } from "@/components/tools/RotatePdfTool";
-import { CropPdfTool } from "@/components/tools/CropPdfTool";
-import { PdfToTextTool } from "@/components/tools/PdfToTextTool";
-import { PdfToImageTool } from "@/components/tools/PdfToImageTool";
-import { ImageToPdfTool } from "@/components/tools/ImageToPdfTool";
-import { WatermarkPdfTool } from "@/components/tools/WatermarkPdfTool";
-import { PageNumbersTool } from "@/components/tools/PageNumbersTool";
-import { SignPdfTool } from "@/components/tools/SignPdfTool";
-import { RedactPdfTool } from "@/components/tools/RedactPdfTool";
-import { ProtectPdfTool } from "@/components/tools/ProtectPdfTool";
-import { UnlockPdfTool } from "@/components/tools/UnlockPdfTool";
-import { CompressImageTool } from "@/components/tools/CompressImageTool";
-import { ConvertImageTool } from "@/components/tools/ConvertImageTool";
-import { ResizeImageTool } from "@/components/tools/ResizeImageTool";
-import { StripExifTool } from "@/components/tools/StripExifTool";
-import { QrGeneratorTool } from "@/components/tools/QrGeneratorTool";
-import { PasswordGeneratorTool } from "@/components/tools/PasswordGeneratorTool";
-import { HashGeneratorTool } from "@/components/tools/HashGeneratorTool";
-import { UuidGeneratorTool } from "@/components/tools/UuidGeneratorTool";
-import { WordCounterTool } from "@/components/tools/WordCounterTool";
-import { CaseConverterTool } from "@/components/tools/CaseConverterTool";
-import { JsonFormatterTool } from "@/components/tools/JsonFormatterTool";
-import { CsvToJsonTool } from "@/components/tools/CsvToJsonTool";
-import { UnitConverterTool } from "@/components/tools/UnitConverterTool";
-import { PercentageCalculatorTool } from "@/components/tools/PercentageCalculatorTool";
-import { AgeDateCalculatorTool } from "@/components/tools/AgeDateCalculatorTool";
-import { BmiCalculatorTool } from "@/components/tools/BmiCalculatorTool";
-import { LoanEmiCalculatorTool } from "@/components/tools/LoanEmiCalculatorTool";
-import { ColorConverterTool } from "@/components/tools/ColorConverterTool";
-import { Base64Tool } from "@/components/tools/Base64Tool";
-import { UrlEncoderTool } from "@/components/tools/UrlEncoderTool";
-import { JwtDecoderTool } from "@/components/tools/JwtDecoderTool";
-import { MarkdownPreviewTool } from "@/components/tools/MarkdownPreviewTool";
-import { TextDiffTool } from "@/components/tools/TextDiffTool";
-import { RegexTesterTool } from "@/components/tools/RegexTesterTool";
-import { NumberBaseTool } from "@/components/tools/NumberBaseTool";
-import { TimestampTimezoneTool } from "@/components/tools/TimestampTimezoneTool";
-import { FinanceSuiteTool } from "@/components/tools/FinanceSuiteTool";
-import { HealthFitnessTool } from "@/components/tools/HealthFitnessTool";
-import { MathStatsTool } from "@/components/tools/MathStatsTool";
-import { TextStudioTool } from "@/components/tools/TextStudioTool";
-import { EditPdfTool } from "@/components/tools/EditPdfTool";
-import { PdfToExcelTool } from "@/components/tools/PdfToExcelTool";
-import { PassportPhotoTool } from "@/components/tools/PassportPhotoTool";
-import { ImageToTextTool } from "@/components/tools/ImageToTextTool";
-import { ComparePdfTool } from "@/components/tools/ComparePdfTool";
+import dynamic from "next/dynamic";
+
+function ToolLoadingSkeleton() {
+  return (
+    <div className="space-y-4 animate-pulse py-4">
+      <div className="h-44 w-full rounded-2xl bg-slate-100 border border-slate-200/70" />
+      <div className="flex justify-end gap-3">
+        <div className="h-10 w-36 rounded-xl bg-slate-100" />
+      </div>
+    </div>
+  );
+}
+
+const MergePdfTool = dynamic(() => import("@/components/tools/MergePdfTool").then((m) => m.MergePdfTool), { loading: ToolLoadingSkeleton });
+const SplitPdfTool = dynamic(() => import("@/components/tools/SplitPdfTool").then((m) => m.SplitPdfTool), { loading: ToolLoadingSkeleton });
+const OrganizePdfTool = dynamic(() => import("@/components/tools/OrganizePdfTool").then((m) => m.OrganizePdfTool), { loading: ToolLoadingSkeleton });
+const CompressPdfTool = dynamic(() => import("@/components/tools/CompressPdfTool").then((m) => m.CompressPdfTool), { loading: ToolLoadingSkeleton });
+const RotatePdfTool = dynamic(() => import("@/components/tools/RotatePdfTool").then((m) => m.RotatePdfTool), { loading: ToolLoadingSkeleton });
+const CropPdfTool = dynamic(() => import("@/components/tools/CropPdfTool").then((m) => m.CropPdfTool), { loading: ToolLoadingSkeleton });
+const PdfToTextTool = dynamic(() => import("@/components/tools/PdfToTextTool").then((m) => m.PdfToTextTool), { loading: ToolLoadingSkeleton });
+const PdfToImageTool = dynamic(() => import("@/components/tools/PdfToImageTool").then((m) => m.PdfToImageTool), { loading: ToolLoadingSkeleton });
+const ImageToPdfTool = dynamic(() => import("@/components/tools/ImageToPdfTool").then((m) => m.ImageToPdfTool), { loading: ToolLoadingSkeleton });
+const WatermarkPdfTool = dynamic(() => import("@/components/tools/WatermarkPdfTool").then((m) => m.WatermarkPdfTool), { loading: ToolLoadingSkeleton });
+const PageNumbersTool = dynamic(() => import("@/components/tools/PageNumbersTool").then((m) => m.PageNumbersTool), { loading: ToolLoadingSkeleton });
+const SignPdfTool = dynamic(() => import("@/components/tools/SignPdfTool").then((m) => m.SignPdfTool), { loading: ToolLoadingSkeleton });
+const RedactPdfTool = dynamic(() => import("@/components/tools/RedactPdfTool").then((m) => m.RedactPdfTool), { loading: ToolLoadingSkeleton });
+const ProtectPdfTool = dynamic(() => import("@/components/tools/ProtectPdfTool").then((m) => m.ProtectPdfTool), { loading: ToolLoadingSkeleton });
+const UnlockPdfTool = dynamic(() => import("@/components/tools/UnlockPdfTool").then((m) => m.UnlockPdfTool), { loading: ToolLoadingSkeleton });
+const CompressImageTool = dynamic(() => import("@/components/tools/CompressImageTool").then((m) => m.CompressImageTool), { loading: ToolLoadingSkeleton });
+const ConvertImageTool = dynamic(() => import("@/components/tools/ConvertImageTool").then((m) => m.ConvertImageTool), { loading: ToolLoadingSkeleton });
+const ResizeImageTool = dynamic(() => import("@/components/tools/ResizeImageTool").then((m) => m.ResizeImageTool), { loading: ToolLoadingSkeleton });
+const StripExifTool = dynamic(() => import("@/components/tools/StripExifTool").then((m) => m.StripExifTool), { loading: ToolLoadingSkeleton });
+const QrGeneratorTool = dynamic(() => import("@/components/tools/QrGeneratorTool").then((m) => m.QrGeneratorTool), { loading: ToolLoadingSkeleton });
+const PasswordGeneratorTool = dynamic(() => import("@/components/tools/PasswordGeneratorTool").then((m) => m.PasswordGeneratorTool), { loading: ToolLoadingSkeleton });
+const HashGeneratorTool = dynamic(() => import("@/components/tools/HashGeneratorTool").then((m) => m.HashGeneratorTool), { loading: ToolLoadingSkeleton });
+const UuidGeneratorTool = dynamic(() => import("@/components/tools/UuidGeneratorTool").then((m) => m.UuidGeneratorTool), { loading: ToolLoadingSkeleton });
+const WordCounterTool = dynamic(() => import("@/components/tools/WordCounterTool").then((m) => m.WordCounterTool), { loading: ToolLoadingSkeleton });
+const CaseConverterTool = dynamic(() => import("@/components/tools/CaseConverterTool").then((m) => m.CaseConverterTool), { loading: ToolLoadingSkeleton });
+const JsonFormatterTool = dynamic(() => import("@/components/tools/JsonFormatterTool").then((m) => m.JsonFormatterTool), { loading: ToolLoadingSkeleton });
+const CsvToJsonTool = dynamic(() => import("@/components/tools/CsvToJsonTool").then((m) => m.CsvToJsonTool), { loading: ToolLoadingSkeleton });
+const UnitConverterTool = dynamic(() => import("@/components/tools/UnitConverterTool").then((m) => m.UnitConverterTool), { loading: ToolLoadingSkeleton });
+const PercentageCalculatorTool = dynamic(() => import("@/components/tools/PercentageCalculatorTool").then((m) => m.PercentageCalculatorTool), { loading: ToolLoadingSkeleton });
+const AgeDateCalculatorTool = dynamic(() => import("@/components/tools/AgeDateCalculatorTool").then((m) => m.AgeDateCalculatorTool), { loading: ToolLoadingSkeleton });
+const BmiCalculatorTool = dynamic(() => import("@/components/tools/BmiCalculatorTool").then((m) => m.BmiCalculatorTool), { loading: ToolLoadingSkeleton });
+const LoanEmiCalculatorTool = dynamic(() => import("@/components/tools/LoanEmiCalculatorTool").then((m) => m.LoanEmiCalculatorTool), { loading: ToolLoadingSkeleton });
+const ColorConverterTool = dynamic(() => import("@/components/tools/ColorConverterTool").then((m) => m.ColorConverterTool), { loading: ToolLoadingSkeleton });
+const Base64Tool = dynamic(() => import("@/components/tools/Base64Tool").then((m) => m.Base64Tool), { loading: ToolLoadingSkeleton });
+const UrlEncoderTool = dynamic(() => import("@/components/tools/UrlEncoderTool").then((m) => m.UrlEncoderTool), { loading: ToolLoadingSkeleton });
+const JwtDecoderTool = dynamic(() => import("@/components/tools/JwtDecoderTool").then((m) => m.JwtDecoderTool), { loading: ToolLoadingSkeleton });
+const MarkdownPreviewTool = dynamic(() => import("@/components/tools/MarkdownPreviewTool").then((m) => m.MarkdownPreviewTool), { loading: ToolLoadingSkeleton });
+const TextDiffTool = dynamic(() => import("@/components/tools/TextDiffTool").then((m) => m.TextDiffTool), { loading: ToolLoadingSkeleton });
+const RegexTesterTool = dynamic(() => import("@/components/tools/RegexTesterTool").then((m) => m.RegexTesterTool), { loading: ToolLoadingSkeleton });
+const NumberBaseTool = dynamic(() => import("@/components/tools/NumberBaseTool").then((m) => m.NumberBaseTool), { loading: ToolLoadingSkeleton });
+const TimestampTimezoneTool = dynamic(() => import("@/components/tools/TimestampTimezoneTool").then((m) => m.TimestampTimezoneTool), { loading: ToolLoadingSkeleton });
+const FinanceSuiteTool = dynamic(() => import("@/components/tools/FinanceSuiteTool").then((m) => m.FinanceSuiteTool), { loading: ToolLoadingSkeleton });
+const HealthFitnessTool = dynamic(() => import("@/components/tools/HealthFitnessTool").then((m) => m.HealthFitnessTool), { loading: ToolLoadingSkeleton });
+const MathStatsTool = dynamic(() => import("@/components/tools/MathStatsTool").then((m) => m.MathStatsTool), { loading: ToolLoadingSkeleton });
+const TextStudioTool = dynamic(() => import("@/components/tools/TextStudioTool").then((m) => m.TextStudioTool), { loading: ToolLoadingSkeleton });
+const EditPdfTool = dynamic(() => import("@/components/tools/EditPdfTool").then((m) => m.EditPdfTool), { loading: ToolLoadingSkeleton });
+const PdfToExcelTool = dynamic(() => import("@/components/tools/PdfToExcelTool").then((m) => m.PdfToExcelTool), { loading: ToolLoadingSkeleton });
+const PassportPhotoTool = dynamic(() => import("@/components/tools/PassportPhotoTool").then((m) => m.PassportPhotoTool), { loading: ToolLoadingSkeleton });
+const ImageToTextTool = dynamic(() => import("@/components/tools/ImageToTextTool").then((m) => m.ImageToTextTool), { loading: ToolLoadingSkeleton });
+const ComparePdfTool = dynamic(() => import("@/components/tools/ComparePdfTool").then((m) => m.ComparePdfTool), { loading: ToolLoadingSkeleton });
 
 export function ToolRenderer({
   slug,
