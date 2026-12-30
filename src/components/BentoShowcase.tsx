@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
   CheckCircle2,
+  Download,
   Eye,
   EyeOff,
   Laptop,
@@ -14,8 +15,56 @@ import {
 import { SpotlightCard } from "@/components/SpotlightCard";
 import { BespokeToolIcon } from "@/components/ToolIcons";
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
+
 export function BentoShowcase() {
   const [redacted, setRedacted] = useState(true);
+  const [installPrompt, setInstallPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
+  const [installed, setInstalled] = useState(false);
+  const [showManualHint, setShowManualHint] = useState(false);
+
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(display-mode: standalone)").matches
+    ) {
+      setInstalled(true);
+    }
+
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    const onInstalled = () => {
+      setInstalled(true);
+      setInstallPrompt(null);
+      setShowManualHint(false);
+    };
+
+    window.addEventListener("beforeinstallprompt", onBeforeInstall);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, []);
+
+  const handleInstallClick = async () => {
+    if (installPrompt) {
+      await installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      if (choice.outcome === "accepted") {
+        setInstalled(true);
+      }
+      setInstallPrompt(null);
+    } else {
+      setShowManualHint((v) => !v);
+    }
+  };
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
@@ -229,19 +278,46 @@ export function BentoShowcase() {
                 </p>
               </div>
             </div>
-            <div className="mt-5 grid grid-cols-3 gap-2 border-t border-slate-100 pt-4 text-xs font-semibold text-slate-600">
-              <span className="inline-flex items-center gap-1.5">
-                <Laptop className="h-3.5 w-3.5 text-indigo-600" />
-                Desktop
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Smartphone className="h-3.5 w-3.5 text-indigo-600" />
-                Mobile
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Plane className="h-3.5 w-3.5 text-emerald-600" />
-                Airplane Mode
-              </span>
+            <div className="mt-5 space-y-3 border-t border-slate-100 pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-slate-600">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Laptop className="h-3.5 w-3.5 text-indigo-600" />
+                    Desktop
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Smartphone className="h-3.5 w-3.5 text-indigo-600" />
+                    Mobile
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Plane className="h-3.5 w-3.5 text-emerald-600" />
+                    Airplane Mode
+                  </span>
+                </div>
+
+                {installed ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    App Installed
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleInstallClick}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-slate-950 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-indigo-600"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Install App
+                  </button>
+                )}
+              </div>
+
+              {showManualHint && !installed && (
+                <p className="rounded-xl border border-indigo-100 bg-indigo-50/70 px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed">
+                  <strong>Chrome / Edge:</strong> Click the install icon on the right side of your address bar (or menu ⋮ → <em>Install Pagyx</em>).{" "}
+                  <strong>Safari / iPhone:</strong> Tap <em>Share → Add to Home Screen</em>.
+                </p>
+              )}
             </div>
           </div>
         </SpotlightCard>
