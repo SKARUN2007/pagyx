@@ -1,6 +1,13 @@
 {
   "name": "pagyx",
-  "version": "0.1.0",
+  "version": "1.0.0",
+  "description": "1,091+ free, zero-upload, offline-first browser tools for PDFs, images, 46-language OCR, QR codes, business templates, and code.",
+  "homepage": "https://pagyx.site",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SKARUN2007/pagyx.git"
+  },
   "private": true,
   "scripts": {
     "dev": "next dev",
