@@ -47,6 +47,16 @@ export const metadata: Metadata = {
     "organize pdf pages",
     "merge pdf without uploading",
   ],
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon-48.png", sizes: "48x48", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/apple-icon.png",
+  },
   openGraph: {
     title: "Pagyx — Your Files Stay Yours. Always Fast. Always Free.",
     description: `${TOOL_COUNT} fast PDF, Image, QR, Calculator & Dev tools running 100% locally in your browser. Free forever, zero uploads.`,
