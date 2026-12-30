@@ -1,13 +1,10 @@
-const CACHE_NAME = "pagyx-offline-v2";
+const CACHE_NAME = "pagyx-offline-v3";
 
-const PRECACHE_URLS = [
+const PRECACHE_PAGES = [
   "/",
   "/support",
   "/templates",
   "/privacy-check",
-  "/pdf.worker.min.mjs",
-  "/icon.svg",
-  "/icon-192.png",
   "/tools/merge-pdf",
   "/tools/split-pdf",
   "/tools/compress-pdf",
@@ -29,6 +26,13 @@ const PRECACHE_URLS = [
   "/tools/password-generator",
 ];
 
+const PRECACHE_ASSETS = [
+  "/pdf.worker.min.mjs",
+  "/icon.svg",
+  "/icon-192.png",
+  "/icon-512.png",
+];
+
 const OFFLINE_FALLBACK_HTML = `<!doctype html>
 <html lang="en">
 <head>
@@ -46,7 +50,7 @@ const OFFLINE_FALLBACK_HTML = `<!doctype html>
 <body>
   <div class="card">
     <h1>You&apos;re Offline</h1>
-    <p>This specific tool page hasn&apos;t been cached on your device yet. Return to Pagyx Home to use all your cached offline tools, or connect once to cache this page.</p>
+    <p>This specific tool page hasn&apos;t been cached on your device yet. Return to Pagyx Home to use your cached offline tools, or connect once to cache this page.</p>
     <a href="/">Open Pagyx Offline Home</a>
   </div>
 </body>
@@ -54,18 +58,43 @@ const OFFLINE_FALLBACK_HTML = `<!doctype html>
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) =>
-        Promise.allSettled(
-          PRECACHE_URLS.map((url) =>
-            fetch(url, { cache: "reload" })
-              .then((res) => (res.ok ? cache.put(url, res) : null))
-              .catch(() => null)
-          )
-        )
-      )
-      .then(() => self.skipWaiting())
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const discoveredChunks = new Set(PRECACHE_ASSETS);
+
+      // Fetch and cache core pages + discover every Next.js JS/CSS chunk they need
+      await Promise.allSettled(
+        PRECACHE_PAGES.map(async (pageUrl) => {
+          try {
+            const res = await fetch(pageUrl, { cache: "reload" });
+            if (!res.ok) return;
+            const clone = res.clone();
+            await cache.put(pageUrl, res);
+            const html = await clone.text();
+            const matches = html.match(/\/_next\/static\/[^"'\\s<>]+\.(?:js|css|woff2)/g);
+            if (matches) {
+              for (const m of matches) discoveredChunks.add(m);
+            }
+          } catch {
+            // ignore individual failures
+          }
+        })
+      );
+
+      // Pre-cache all discovered JS/CSS chunks + pdf.worker.min.mjs
+      await Promise.allSettled(
+        Array.from(discoveredChunks).map(async (assetUrl) => {
+          try {
+            const res = await fetch(assetUrl);
+            if (res.ok) await cache.put(assetUrl, res);
+          } catch {
+            // ignore
+          }
+        })
+      );
+
+      await self.skipWaiting();
+    })()
   );
 });
 
@@ -89,13 +118,15 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never intercept Next.js RSC flight requests when offline — let browser fall back cleanly
-  const isRsc =
-    url.searchParams.has("_rsc") ||
-    event.request.headers.get("RSC") === "1";
+  const isStaticAsset =
+    url.pathname.startsWith("/_next/static/") ||
+    url.pathname === "/pdf.worker.min.mjs" ||
+    url.pathname.endsWith(".png") ||
+    url.pathname.endsWith(".svg") ||
+    url.pathname.endsWith(".ico");
 
-  // Cache-first for immutable Next.js static JS/CSS chunks (_next/static)
-  if (url.pathname.startsWith("/_next/static/") || url.pathname === "/pdf.worker.min.mjs") {
+  // Cache-first for immutable static assets & PDF worker
+  if (isStaticAsset) {
     event.respondWith(
       caches.match(event.request).then((cached) => {
         if (cached) return cached;
@@ -113,11 +144,11 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Network-first with guaranteed non-null cache fallback (prevents Safari null response crash)
+  // Network-first with guaranteed non-null cache fallback (Safari-safe)
   event.respondWith(
     fetch(event.request)
       .then((response) => {
-        if (response && response.status === 200 && !isRsc) {
+        if (response && response.status === 200) {
           const clone = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
@@ -127,14 +158,18 @@ self.addEventListener("fetch", (event) => {
         const exact = await caches.match(event.request);
         if (exact) return exact;
 
+        const isRsc =
+          url.searchParams.has("_rsc") ||
+          event.request.headers.get("RSC") === "1";
+
         if (!isRsc) {
-          const loose = await caches.match(event.request, { ignoreSearch: true });
+          const loose = await caches.match(url.pathname);
           if (loose) return loose;
         }
 
         if (event.request.mode === "navigate") {
-          const home = await caches.match("/");
-          if (home) return home;
+          const byPath = await caches.match(url.pathname);
+          if (byPath) return byPath;
           return new Response(OFFLINE_FALLBACK_HTML, {
             status: 200,
             headers: { "Content-Type": "text/html; charset=utf-8" },

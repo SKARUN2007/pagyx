@@ -9,9 +9,12 @@ export function ServiceWorkerRegister() {
       "serviceWorker" in navigator &&
       window.location.hostname !== "localhost"
     ) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {
-        // Ignore registration errors in restricted browsers
-      });
+      navigator.serviceWorker
+        .register("/sw.js", { updateViaCache: "none" })
+        .then((reg) => reg.update())
+        .catch(() => {
+          // Ignore registration errors in restricted browsers
+        });
     }
   }, []);
 
